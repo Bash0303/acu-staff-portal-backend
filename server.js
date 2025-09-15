@@ -2,18 +2,20 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/database');
+const jwt = require('jsonwebtoken');
 
 // Load env vars - ONLY ONCE at the top
 dotenv.config();
 
 // Connect to database
 connectDB();
+
 // Import models
 const Admin = require('./models/Admin');
 const User = require('./models/User');
+const Leave = require('./models/Leave');
 const ApprovalRequest = require('./models/ApprovalRequest');
 const errorHandler = require('./middleware/errorMiddleware');
-
 
 const app = express();
 
@@ -48,15 +50,24 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/staff', require('./routes/staffRoutes'));
- app.use('/api/faculty-admin', require('./routes/facultyAdminRoutes')); // Add this line
- app.use('/api/hod-admin', require('./routes/hodAdminRoutes'));
- app.use('/api/staff', require('./routes/staffRoutes'));
-
-
+app.use('/api/faculty-admin', require('./routes/facultyAdminRoutes'));
+app.use('/api/hod-admin', require('./routes/hodAdminRoutes'));
 
 // Basic route for testing
 app.get('/', (req, res) => {
-  res.json({ message: 'ACU Staff Portal API is running!' });
+  res.json({ 
+    message: 'ACU Staff Portal API is running!',
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
+
+// Health check endpoint for Render
+app.get('/health', (req, res) => {
+  res.status(200).json({ 
+    status: 'OK', 
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // Test token endpoint
@@ -177,7 +188,6 @@ app.put('/api/test-approve/:id', async (req, res) => {
     });
   }
 });
-// Add these debug routes to your server.js
 
 // Debug route to check all leave requests
 app.get('/api/debug/leave-requests', async (req, res) => {
@@ -238,9 +248,12 @@ app.get('/api/debug/faculty-admin', async (req, res) => {
 });
 
 
+// Error handling middleware (should be last)
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
