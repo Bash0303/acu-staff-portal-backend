@@ -1,19 +1,13 @@
-const Leave = require('./models/Leave'); // Add this line
-const jwt = require('jsonwebtoken');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-dotenv.config();
 const connectDB = require('./config/database');
 
-
-
-// Load env vars
+// Load env vars - ONLY ONCE at the top
 dotenv.config();
 
 // Connect to database
 connectDB();
-
 // Import models
 const Admin = require('./models/Admin');
 const User = require('./models/User');
