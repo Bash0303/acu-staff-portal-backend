@@ -21,6 +21,7 @@ const app = express();
 
 const whitelist = [
   'http://localhost:5173',  // Vite frontend in dev
+  'https://acu-staff-portal-frontend.onrender.com', // Add this line
   'http://127.0.0.1:5173',  // Another local variation
 ];
 
